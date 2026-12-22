@@ -1,52 +1,36 @@
 #!/usr/bin/env python3
-"""Good Girl inspired-by kitchen perfumery recipe (20.0g, 15% scent).
+"""Good Girl inspired-by kitchen perfumery — resubmit candidate V1 (gourmand balance).
 
-Deterministic: writes one fixed recipe text to entry.txt in the output
-directory (env MAKEFUN_OUTPUT_DIR, default /output). Standard library only.
-Grams lock together: base 1.3g + middle 0.7g + heart 1.0g = 3.0g scent,
-plus 17.0g perfumer's alcohol = 20.0g batch at 15% concentration.
+Writes the fixed 864-char recipe to entry.txt in MAKEFUN_OUTPUT_DIR
+(default /output). Grams lock: base 1.5g + middle 0.8g + heart 0.7g
+= 3.0g scent; + 17.0g alcohol = 20.0g batch at 15%.
 """
 import os
 import sys
 
-ENTRY = """Good Girl, inspired — a simple 20.0g kitchen perfume (15% scent, inspired-by only, not the original).
-Use cosmetic-grade fragrance oils, weighed on a kitchen scale:
-Sweet base 1.3g: almond 0.5g, tonka bean 0.4g, vanilla 0.4g.
-Middle 0.7g: coffee 0.4g, cacao 0.3g.
-Bright floral heart 1.0g: tuberose 0.5g, jasmine sambac 0.5g.
-Scent total 3.0g + perfumer's alcohol 17.0g = 20.0g batch (15%).
-Mix: 1) In a clean glass bottle, add base, then coffee and cacao, then the florals last so they stay bright. 2) Pour in the alcohol, cap, shake 30 seconds until clear. 3) Label with the date.
-Macerate/cure: rest 14 days in a cool, dark cupboard; shake gently once a day for the first week, then every other day. Smell on a paper strip at day 7; wear only after day 14.
-Safety: gloves on, ventilated room, away from flames. Patch-test one drop inside the elbow and wait 24 hours; skip if it itches or reddens. Never use the oils neat, on broken skin, or near eyes; keep from children."""
+ENTRY = """Good Girl, inspired-by only — a 20.0g kitchen perfume at 15% scent, weighed on a 0.1g kitchen scale with cosmetic-grade fragrance oils.
+Sweet base 1.5g (50% of scent): vanilla 0.6g, tonka bean 0.5g, almond 0.4g.
+Coffee-cacao middle 0.8g (27%): coffee 0.5g, cacao 0.3g.
+Bright floral heart 0.7g (23%): tuberose 0.4g, jasmine sambac 0.3g.
+Scent 3.0g + perfumer's alcohol 17.0g = 20.0g.
+Mix in a clean 30ml glass bottle: base first, then coffee and cacao, florals last; add alcohol, cap, shake 30 seconds until clear, label with the date.
+Cure 21 days at 15-20C in the dark; shake gently daily in week 1, then twice a week. Test on a paper strip on day 14; wear only after day 21.
+Safety: gloves, ventilation, no flames. Patch-test one drop inside the elbow for 24 hours; stop if it itches or reddens. Never use neat, on broken skin, or near eyes; keep from children."""
 
-NOTES = ["almond", "coffee", "tuberose", "jasmine sambac",
-         "tonka bean", "cacao", "vanilla"]
-# Per-note grams in NOTES order; group subtotals in the text are
-# base 1.3g (almond+tonka+vanilla), middle 0.7g (coffee+cacao),
-# heart 1.0g (tuberose+jasmine sambac).
-GRAMS = {"almond": 0.5, "coffee": 0.4, "tuberose": 0.5,
-         "jasmine sambac": 0.5, "tonka bean": 0.4, "cacao": 0.3,
-         "vanilla": 0.4}
-ALCOHOL_G = 17.0
-BATCH_G = 20.0
+GRAMS = {"almond": 0.4, "coffee": 0.5, "tuberose": 0.4,
+         "jasmine sambac": 0.3, "tonka bean": 0.5, "cacao": 0.3,
+         "vanilla": 0.6}
 
 
 def validate(text):
-    if not text.strip():
-        return "entry must not be blank"
-    if len(text) > 1000:
-        return f"entry is {len(text)} chars, over the 1000 cap"
-    for note in NOTES:
-        if note not in text:
-            return f"missing public note: {note}"
-        if f"{note} {GRAMS[note]:.1f}g" not in text:
+    if not 1 <= len(text) <= 1000:
+        return f"entry is {len(text)} chars, outside 1-1000 gate"
+    for note, grams in GRAMS.items():
+        if f"{note} {grams:.1f}g" not in text:
             return f"missing grams for note: {note}"
-    scent = round(sum(GRAMS.values()), 1)
-    if scent != 3.0 or round(scent + ALCOHOL_G, 1) != BATCH_G:
-        return "grams do not add up to the 20.0g batch"
-    if round(scent / BATCH_G * 100) != 15:
-        return "concentration is not 15%"
-    for required in ("14 days", "Patch-test", "24 hours"):
+    if round(sum(GRAMS.values()), 1) != 3.0:
+        return "scent grams do not total 3.0g"
+    for required in ("20.0g", "15%", "21 days", "Patch-test", "24 hours"):
         if required not in text:
             return f"missing required detail: {required}"
     return None
